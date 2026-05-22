@@ -48,6 +48,13 @@ public class ClickGuiScreen extends Screen {
     private int settingScroll = 0;
     private String search = "";
 
+    // Cached search/category result. Rebuilt only when selectedCategory or
+    // the search string actually changes — avoids per-frame list allocation
+    // and string-lowercasing in render().
+    private List<Module> visibleCache = null;
+    private ModuleCategory visibleCacheCat = null;
+    private String visibleCacheSearch = null;
+
     public ClickGuiScreen() {
         super(Text.literal("Aris Visuals"));
     }
@@ -58,13 +65,26 @@ public class ClickGuiScreen extends Screen {
     }
 
     private List<Module> visibleModules() {
+        if (visibleCache != null
+                && selectedCategory == visibleCacheCat
+                && search.equals(visibleCacheSearch)) {
+            return visibleCache;
+        }
         List<Module> mods = new ArrayList<>();
+        String needle = search.isEmpty() ? null : search.toLowerCase();
         for (Module m : ModuleManager.INSTANCE.getByCategory(selectedCategory)) {
-            if (search.isEmpty() || m.getName().toLowerCase().contains(search.toLowerCase())) {
+            if (needle == null || m.getName().toLowerCase().contains(needle)) {
                 mods.add(m);
             }
         }
+        visibleCache = mods;
+        visibleCacheCat = selectedCategory;
+        visibleCacheSearch = search;
         return mods;
+    }
+
+    private void invalidateVisibleCache() {
+        visibleCache = null;
     }
 
     @Override

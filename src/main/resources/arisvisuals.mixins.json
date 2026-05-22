@@ -5,7 +5,8 @@
   "client": [
     "BackgroundRendererMixin",
     "CameraMixin",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "MinecraftClientAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

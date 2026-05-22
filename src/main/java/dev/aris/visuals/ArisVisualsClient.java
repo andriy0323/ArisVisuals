@@ -1,11 +1,15 @@
 package dev.aris.visuals;
 
+import dev.aris.visuals.alts.AltManager;
 import dev.aris.visuals.config.ConfigManager;
 import dev.aris.visuals.module.ModuleManager;
 import dev.aris.visuals.module.impl.hud.TargetHud;
 import dev.aris.visuals.module.impl.misc.CustomTitle;
 import dev.aris.visuals.module.impl.visual.HitEffects;
+import dev.aris.visuals.module.impl.visual.HitVisuals;
 import dev.aris.visuals.render.EspRenderer;
+import dev.aris.visuals.render.HitVisualsRenderer;
+import dev.aris.visuals.ui.ArisSplashScreen;
 import dev.aris.visuals.ui.ArisTitleScreen;
 import dev.aris.visuals.ui.ClickGuiScreen;
 import dev.aris.visuals.ui.HudEditorScreen;
@@ -27,6 +31,9 @@ public class ArisVisualsClient implements ClientModInitializer {
     public static KeyBinding openGuiKey;
     public static KeyBinding openHudEditorKey;
 
+    /** Tracks whether the splash has already been shown this session. */
+    private boolean splashShown = false;
+
     @Override
     public void onInitializeClient() {
         ArisVisuals.LOGGER.info("[{}] client init", ArisVisuals.NAME);
@@ -34,6 +41,7 @@ public class ArisVisualsClient implements ClientModInitializer {
         // Module registry must come before config load
         ModuleManager.INSTANCE.init();
         ConfigManager.INSTANCE.load();
+        AltManager.INSTANCE.load();
 
         // Keybinds
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -49,15 +57,21 @@ public class ArisVisualsClient implements ClientModInitializer {
                 "category.arisvisuals"
         ));
 
-        // ESP world-space renderer
+        // World-space renderers
         EspRenderer.register();
+        HitVisualsRenderer.register();
 
         // Hit feedback: register a global attack callback so HitEffects can
-        // animate a hitmarker and TargetHud can latch onto last-hit entities.
+        // animate a hitmarker, HitVisuals can spawn ring/particles/sound and
+        // TargetHud can latch onto last-hit entities.
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             HitEffects he = ModuleManager.INSTANCE.get(HitEffects.class);
             if (he != null && he.isEnabled()) {
                 he.onAttackedEntity();
+            }
+            HitVisuals hv = ModuleManager.INSTANCE.get(HitVisuals.class);
+            if (hv != null && hv.isEnabled()) {
+                hv.onAttackedEntity(entity);
             }
             if (entity instanceof LivingEntity le) {
                 TargetHud th = ModuleManager.INSTANCE.get(TargetHud.class);
@@ -71,12 +85,20 @@ public class ArisVisualsClient implements ClientModInitializer {
             // Always run module tick (used by FullBright, Zoom etc. even on title screen)
             ModuleManager.INSTANCE.onTick();
 
-            // Title screen swap — runs even before login
+            // Title screen swap — runs even before login.
+            // First time we see vanilla title: show the splash; subsequent
+            // returns to title go straight to our Aris title screen.
             CustomTitle ct = ModuleManager.INSTANCE.get(CustomTitle.class);
             if (ct != null && ct.isEnabled()
                     && client.currentScreen instanceof TitleScreen
-                    && !(client.currentScreen instanceof ArisTitleScreen)) {
-                client.setScreen(new ArisTitleScreen());
+                    && !(client.currentScreen instanceof ArisTitleScreen)
+                    && !(client.currentScreen instanceof ArisSplashScreen)) {
+                if (!splashShown && ct.splash.getValue()) {
+                    splashShown = true;
+                    client.setScreen(new ArisSplashScreen());
+                } else {
+                    client.setScreen(new ArisTitleScreen());
+                }
             }
 
             // In-game key shortcuts

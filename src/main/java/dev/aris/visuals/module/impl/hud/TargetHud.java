@@ -105,11 +105,6 @@ public class TargetHud extends Module implements Draggable {
     }
 
     @Override
-    public void onTick() {
-        Anim.tick();
-    }
-
-    @Override
     public void onRenderHud(DrawContext ctx, float tickDelta) {
         Anim.tick();
         LivingEntity target = resolveTarget();

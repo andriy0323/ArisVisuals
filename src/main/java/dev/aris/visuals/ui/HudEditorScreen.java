@@ -25,6 +25,13 @@ public class HudEditorScreen extends Screen {
     private Drag drag = null;
     private Draggable hovered = null;
 
+    /**
+     * Cached list of draggable modules. Module set is fixed after
+     * {@link ModuleManager#init()}, so this is built once per screen and
+     * reused for every frame and every input event — no per-call allocation.
+     */
+    private List<Draggable> cachedDraggables = null;
+
     public HudEditorScreen() {
         super(Text.literal("Aris HUD Editor"));
     }
@@ -35,10 +42,12 @@ public class HudEditorScreen extends Screen {
     }
 
     private List<Draggable> draggables() {
+        if (cachedDraggables != null) return cachedDraggables;
         List<Draggable> out = new ArrayList<>();
         for (Module m : ModuleManager.INSTANCE.getModules()) {
             if (m instanceof Draggable d) out.add(d);
         }
+        cachedDraggables = out;
         return out;
     }
 

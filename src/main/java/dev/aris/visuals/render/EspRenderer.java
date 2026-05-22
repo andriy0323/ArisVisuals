@@ -50,6 +50,11 @@ public final class EspRenderer {
         double maxDist = esp.maxDistance.getValue();
         double maxDistSq = maxDist * maxDist;
 
+        // Tick delta from the world render context — ensures bounding boxes
+        // are drawn at the *interpolated* entity position so they don't appear
+        // to teleport between server ticks.
+        float tickDelta = ctx.tickCounter().getTickDelta(false);
+
         matrices.push();
         matrices.translate(-camPos.x, -camPos.y, -camPos.z);
 
@@ -64,22 +69,28 @@ public final class EspRenderer {
             float b = ( color        & 0xFF) / 255f;
             float a = ((color >> 24) & 0xFF) / 255f;
 
+            // Interpolated entity position (smooth between prev tick and current)
+            Vec3d lerped = e.getLerpedPos(tickDelta);
+            double dx = lerped.x - e.getX();
+            double dy = lerped.y - e.getY();
+            double dz = lerped.z - e.getZ();
+            Box bb = e.getBoundingBox().offset(dx, dy, dz);
+
             if (box) {
-                Box bb = e.getBoundingBox();
                 drawBox(matrices, lines, bb, r, g, b, a);
             }
             if (tracer) {
-                drawTracer(matrices, lines, camera, e, r, g, b, a);
+                drawTracer(matrices, lines, camera, bb, r, g, b, a);
             }
             if (esp.nameTag.getValue()) {
-                drawNameTag(matrices, consumers, camera, e, color, esp.healthInName.getValue());
+                drawNameTag(matrices, consumers, camera, bb, e, color, esp.healthInName.getValue());
             }
         }
 
         matrices.pop();
     }
 
-    private static void drawNameTag(MatrixStack matrices, VertexConsumerProvider consumers, Camera camera, Entity e, int color, boolean withHealth) {
+    private static void drawNameTag(MatrixStack matrices, VertexConsumerProvider consumers, Camera camera, Box bb, Entity e, int color, boolean withHealth) {
         String name = e.getDisplayName() == null
                 ? e.getType().getName().getString()
                 : e.getDisplayName().getString();
@@ -88,10 +99,10 @@ public final class EspRenderer {
         }
 
         TextRenderer tr = MinecraftClient.getInstance().textRenderer;
-        double height = e.getBoundingBox().maxY - e.getBoundingBox().minY;
-        double cx = (e.getBoundingBox().minX + e.getBoundingBox().maxX) / 2.0;
-        double cz = (e.getBoundingBox().minZ + e.getBoundingBox().maxZ) / 2.0;
-        double labelY = e.getBoundingBox().minY + height + 0.5;
+        double height = bb.maxY - bb.minY;
+        double cx = (bb.minX + bb.maxX) / 2.0;
+        double cz = (bb.minZ + bb.maxZ) / 2.0;
+        double labelY = bb.minY + height + 0.5;
 
         matrices.push();
         matrices.translate(cx, labelY, cz);
@@ -125,13 +136,12 @@ public final class EspRenderer {
         line(matrices, vc, x1, y1, z2, x1, y2, z2, r, g, b, a);
     }
 
-    private static void drawTracer(MatrixStack matrices, VertexConsumer vc, Camera camera, Entity target, float r, float g, float b, float a) {
+    private static void drawTracer(MatrixStack matrices, VertexConsumer vc, Camera camera, Box bb, float r, float g, float b, float a) {
         Vec3d camPos = camera.getPos();
         // Tracer origin slightly below crosshair (in front of camera by ~0.5 along view dir)
         Vec3d viewDir = Vec3d.fromPolar(camera.getPitch(), camera.getYaw()).normalize();
         Vec3d origin = camPos.add(viewDir.multiply(0.4)).add(0, -0.1, 0);
 
-        Box bb = target.getBoundingBox();
         Vec3d targetCenter = new Vec3d((bb.minX + bb.maxX) / 2.0, (bb.minY + bb.maxY) / 2.0, (bb.minZ + bb.maxZ) / 2.0);
 
         line(matrices, vc,

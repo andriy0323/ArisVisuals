@@ -14,6 +14,7 @@ import dev.aris.visuals.module.impl.visual.Animations;
 import dev.aris.visuals.module.impl.visual.Esp;
 import dev.aris.visuals.module.impl.visual.FullBright;
 import dev.aris.visuals.module.impl.visual.HitEffects;
+import dev.aris.visuals.module.impl.visual.HitVisuals;
 import dev.aris.visuals.module.impl.visual.NoFog;
 import dev.aris.visuals.module.impl.visual.NoHurtCam;
 import dev.aris.visuals.module.impl.visual.SkyboxColor;
@@ -25,12 +26,16 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class ModuleManager {
     public static final ModuleManager INSTANCE = new ModuleManager();
 
     private final List<Module> modules = new ArrayList<>();
+    private final Map<ModuleCategory, List<Module>> byCategory = new EnumMap<>(ModuleCategory.class);
     private boolean initialized = false;
 
     public void init() {
@@ -46,6 +51,7 @@ public class ModuleManager {
         register(new SkyboxColor());
         register(new ViewModel());
         register(new HitEffects());
+        register(new HitVisuals());
         register(new Esp());
 
         // HUD
@@ -68,16 +74,20 @@ public class ModuleManager {
 
     public void register(Module module) {
         modules.add(module);
+        byCategory.computeIfAbsent(module.getCategory(), c -> new ArrayList<>()).add(module);
     }
 
     public List<Module> getModules() {
         return modules;
     }
 
+    /**
+     * Returns a stable, cached list of modules in the given category.
+     * Safe to call every frame — no per-call allocation.
+     */
     public List<Module> getByCategory(ModuleCategory category) {
-        List<Module> out = new ArrayList<>();
-        for (Module m : modules) if (m.getCategory() == category) out.add(m);
-        return out;
+        List<Module> list = byCategory.get(category);
+        return list == null ? Collections.emptyList() : list;
     }
 
     @SuppressWarnings("unchecked")

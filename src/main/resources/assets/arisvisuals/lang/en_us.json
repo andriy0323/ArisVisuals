@@ -8,5 +8,29 @@
   "arisvisuals.module.target_hud": "Target HUD",
   "arisvisuals.module.target_hud.desc": "Floating info card for the entity you're aiming at or last hit.",
   "arisvisuals.module.hit_effects": "Hit Effects",
-  "arisvisuals.module.hit_effects.desc": "Damage flash, hit marker and screen shake."
+  "arisvisuals.module.hit_effects.desc": "Damage flash, hit marker and screen shake.",
+  "arisvisuals.module.hit_visuals": "Hit Visuals",
+  "arisvisuals.module.hit_visuals.desc": "World-space hit ring, hit particles, jump trail and custom hit sound.",
+  "arisvisuals.module.custom_title": "Custom Title",
+  "arisvisuals.module.custom_title.desc": "Replaces the title screen with the Aris menu (splash, big logo, sound toggle, alts).",
+
+  "arisvisuals.alts.title": "Alt Manager",
+  "arisvisuals.alts.add": "Add",
+  "arisvisuals.alts.rename": "Rename",
+  "arisvisuals.alts.remove": "Remove",
+  "arisvisuals.alts.login": "Login",
+  "arisvisuals.alts.back": "Back",
+  "arisvisuals.alts.placeholder": "New username\u2026",
+  "arisvisuals.alts.empty": "No alts yet \u2014 add one below.",
+  "arisvisuals.alts.current": "Current: %s",
+  "arisvisuals.alts.hint": "Login switches the session in place. Works for offline servers and singleplayer.",
+
+  "arisvisuals.title.singleplayer": "Singleplayer",
+  "arisvisuals.title.multiplayer": "Multiplayer",
+  "arisvisuals.title.options": "Options",
+  "arisvisuals.title.mods": "Mods",
+  "arisvisuals.title.alts": "Alts",
+  "arisvisuals.title.quit": "Quit",
+  "arisvisuals.title.sound_on": "Sound: ON \u2014 click to mute",
+  "arisvisuals.title.sound_off": "Sound: OFF \u2014 click to enable"
 }
