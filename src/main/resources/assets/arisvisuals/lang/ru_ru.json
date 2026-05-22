@@ -1,0 +1,12 @@
+{
+  "key.arisvisuals.open_gui": "Открыть Aris ClickGUI",
+  "key.arisvisuals.open_hud": "Открыть HUD Editor",
+  "category.arisvisuals": "Aris Visuals",
+
+  "arisvisuals.module.esp": "ESP",
+  "arisvisuals.module.esp.desc": "Цветные обводки вокруг игроков, мобов и предметов.",
+  "arisvisuals.module.target_hud": "Target HUD",
+  "arisvisuals.module.target_hud.desc": "Плавающая карточка цели — последняя атакованная или та, на которую вы смотрите.",
+  "arisvisuals.module.hit_effects": "Hit Effects",
+  "arisvisuals.module.hit_effects.desc": "Вспышка урона, хитмаркер и небольшая тряска экрана."
+}

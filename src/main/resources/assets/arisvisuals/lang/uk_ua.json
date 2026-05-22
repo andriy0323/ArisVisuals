@@ -1,0 +1,12 @@
+{
+  "key.arisvisuals.open_gui": "Відкрити Aris ClickGUI",
+  "key.arisvisuals.open_hud": "Відкрити HUD Editor",
+  "category.arisvisuals": "Aris Visuals",
+
+  "arisvisuals.module.esp": "ESP",
+  "arisvisuals.module.esp.desc": "Кольорові обведення гравців, мобів та предметів.",
+  "arisvisuals.module.target_hud": "Target HUD",
+  "arisvisuals.module.target_hud.desc": "Плаваюча картка цілі — остання атакована або та, на яку ви дивитесь.",
+  "arisvisuals.module.hit_effects": "Hit Effects",
+  "arisvisuals.module.hit_effects.desc": "Спалах урону, хітмаркер та легка тряска екрана."
+}
